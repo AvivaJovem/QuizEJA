@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Visual: Golpes e Mensagens Legítimas - Lajeado</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #eef2f5; padding: 20px; }
+h1 { text-align: center; color: #333; }
+.quiz-container { max-width: 850px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 0 15px rgba(0,0,0,0.15); }
+.question { margin-bottom: 25px; padding: 20px; border-radius: 10px; border: 2px solid #ccc; background-color: #f9f9f9; transition: background-color 0.3s; }
+.question.correct { background-color: #d4edda; border-color: #28a745; }
+.question.wrong { background-color: #f8d7da; border-color: #dc3545; }
+.question h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; }
+.btn { padding: 12px 25px; margin: 6px; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; transition: transform 0.1s; }
+.btn:hover { transform: scale(1.05); }
+.correct-btn { background-color: #28a745; color: white; }
+.wrong-btn { background-color: #dc3545; color: white; }
+.feedback { margin-top: 12px; font-weight: bold; font-size: 16px; }
+#score { text-align: center; font-size: 20px; margin-top: 25px; font-weight: bold; }
+.icon { font-size: 24px; }
+</style>
+</head>
+<body>
+<h1>Quiz Visual: Golpes e Mensagens Legítimas - Lajeado</h1>
+<div class="quiz-container" id="quiz"></div>
+<div id="score"></div>
+<script>
+const icons = {
+  'email': '📧',
+  'WhatsApp': '📱',
+  'SMS': '💬',
+  'Rede Social': '🌐',
+  'QR Code': '🔗',
+  'Cartaz': '🖼️',
+  'Mensagem privada': '✉️',
+  'App': '🛒',
+  'Ligação': '📞',
+  'site oficial': '🌐'
+};
+
+let quizData = [
+  {question: "Olá, [Nome]. Anexo está o formulário de saúde ocupacional obrigatório — preencha e devolva hoje. Sem o retorno, sua vaga será cancelada. (abra o anexo e assine digitalmente)", answer: "Golpe", channel: "email"},
+  {question: "A Prefeitura informa: a campanha começa em 01/04/2025. Confira postos de vacinação e horários em nosso site oficial.", answer: "Legítima", channel: "email"},
+  {question: "Parabéns! Você foi pré-aprovado para nosso crédito consignado com 0,9% a.m. Envie foto do seu RG, CPF e o número do cartão para finalizar.", answer: "Golpe", channel: "WhatsApp"},
+  {question: "Lajeado — Atendimento excepcional: estamos com horário estendido na agência Centro na sexta. Agende pelo app ou telefone (51) 3710-7516.", answer: "Legítima", channel: "WhatsApp"},
+  {question: "PIX R$800 liberado. Acesse: lajeado-oficial.info/consulta para confirmar CPF.", answer: "Golpe", channel: "SMS"},
+  {question: "Aviso de débito futuro em 05/10. Não solicitamos senhas por SMS. Em caso de dúvida, entre no app ou agência.", answer: "Legítima", channel: "SMS"},
+  {question: "Detectamos problema no seu app. Entre no link seguro e atualize sua senha.", answer: "Golpe", channel: "email"},
+  {question: "Comunicado SESI Lajeado: pais, dia 12/11 não haverá aula. Mais informações na secretaria.", answer: "Legítima", channel: "Cartaz"},
+  {question: "Promoção Docile: 100 kits grátis para Lajeado! Clique e responda o quiz para resgatar. (pede número do cartão para frete)", answer: "Golpe", channel: "Rede Social"},
+  {question: "Informamos nova conta bancária para pagamentos a partir de 01/06. Anexo contrato e dados. Favor confirmar via canal oficial do seu vendedor.", answer: "Legítima", channel: "email"},
+  {question: "Sou da central Sicredi, identificamos transação incomum. Para confirmar, informe o código que vamos enviar por SMS.", answer: "Golpe", channel: "WhatsApp"},
+  {question: "Compra no valor R$ 79,90 aprovada no cartão final 1234. Se não reconhecer, entre no app.", answer: "Legítima", channel: "App"},
+  {question: "Cadastre-se e ganhe 10% em compras na rede Docile – escaneie o QR (site clonado pede login do internet banking).", answer: "Golpe", channel: "QR Code"},
+  {question: "Agendamento confirmado para atendimento de crédito, terça às 14h — traga documentos originais.", answer: "Legítima", channel: "Ligação"},
+  {question: "SELEÇÃO URGENTE – Vagas temporárias Prefeitura Lajeado. Taxa de inscrição R$25 via PIX para confirmar inscrição.", answer: "Golpe", channel: "email"},
+  {question: "Concurso público — edital disponível no Diário Oficial; inscrições gratuitas pelo site oficial.", answer: "Legítima", channel: "site oficial"},
+  {question: "Envie seu currículo + comprovante de residência e transfira R$10 para validar perfil.", answer: "Golpe", channel: "Mensagem privada"},
+  {question: "Receba 2ª via do boleto no internet banking. Acesse pelo app ou acesse sicredi.com.br e entre com sua conta.", answer: "Legítima", channel: "email"}
+];
+
+// Embaralhar perguntas
+quizData = quizData.sort(() => Math.random() - 0.5);
+
+let current = 0;
+let score = 0;
+const quizContainer = document.getElementById('quiz');
+
+function showQuestion(index){
+    const q = quizData[index];
+    quizContainer.innerHTML = `<div class="question" id='questionBox'>
+        <h3><span class='icon'>${icons[q.channel]}</span> Mensagem (${q.channel})</h3>
+        <p>${q.question}</p>
+        <button class='btn correct-btn' onclick="checkAnswer('Golpe')">Golpe</button>
+        <button class='btn wrong-btn' onclick="checkAnswer('Legítima')">Legítima</button>
+        <div class='feedback' id='feedback'></div>
+    </div>`;
+}
+
+function checkAnswer(answer){
+    const qBox = document.getElementById('questionBox');
+    const feedbackEl = document.getElementById('feedback');
+    if(answer === quizData[current].answer){
+        feedbackEl.textContent = '✅ Correto!';
+        feedbackEl.style.color = 'green';
+        qBox.classList.add('correct');
+        score++;
+    } else {
+        feedbackEl.textContent = '❌ Errado!';
+        feedbackEl.style.color = 'red';
+        qBox.classList.add('wrong');
+    }
+    setTimeout(()=>{
+        current++;
+        if(current < quizData.length){
+            showQuestion(current);
+        } else {
+            quizContainer.innerHTML = `<h2>Quiz finalizado!</h2><p id='score'>Você acertou ${score} de ${quizData.length} perguntas.</p>`;
+        }
+    }, 1200);
+}
+
+showQuestion(current);
+</script>
+</body>
+</html>
